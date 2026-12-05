@@ -1,8 +1,7 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version '1.15.+'
+	id 'net.fabricmc.fabric-loom' version '1.19.+'
 	id 'maven-publish'
-	id "com.modrinth.minotaur" version "2.+"
-	id 'com.matthewprenger.cursegradle' version '1.4.0'
+	id "me.modmuss50.mod-publish-plugin" version "2.2.0"
 }
 
 base {
@@ -38,7 +37,6 @@ dependencies {
 
 	// PSA: Some older mods, compiled on Loom 0.2.1, might have outdated Maven POMs.
 	compileOnly "net.caffeinemc:sodium-fabric:0.8.7+mc26.1"
-	compileOnly "me.lucko:fabric-permissions-api:0.7.0"
 
 	compileOnly("com.terraformersmc:modmenu:18.0.0-alpha.6")
 	//modLocalRuntime("com.terraformersmc:modmenu:4.0.0")
@@ -100,47 +98,40 @@ publishing {
 	}
 }
 
-/*curseforge {
+
+publishMods {
+	changelog = System.getenv("CHANGELOG")
+	type = project.mod_version.contains("-") ? BETA : STABLE
+	file = jar.archiveFile
+	modLoaders.add("fabric")
+
 	if (System.getenv("CURSEFORGE")) {
-		apiKey = System.getenv("CURSEFORGE")
+		curseforge {
+			projectId = "539244"
+			accessToken = System.getenv("CURSEFORGE")
+			client = true
+			server = true
 
-		project {
-			id = "539244"
-			releaseType = "release"
-			changelog = System.getenv("CHANGELOG")
-			changelogType = "markdown"
-			addGameVersion((project.minecraft_version.contains("-") ? ((String) project.minecraft_version.split("-")[0] + "-snapshot") : project.minecraft_version))
-			addGameVersion "Fabric"
-			mainArtifact(jar.archiveFile)
-
-			afterEvaluate {
-				uploadTask.dependsOn("jar")
+			minecraftVersions.add((project.minecraft_version.contains("-") ? ((String) project.minecraft_version.split("-")[0] + "-snapshot") : project.minecraft_version))
+			for (String a : project.mc_extra_supported.split(",")) {
+				if (!a.strip().isEmpty()) {
+					minecraftVersions.add(a.strip())
+				}
 			}
 		}
 	}
 
-	options {
-		forgeGradleIntegration = false
-	}
+	if (System.getenv("MODRINTH")) {
+		modrinth {
+			accessToken = System.getenv("MODRINTH")
+			projectId = 'ihnBJ6on'
 
-	jar {
-		finalizedBy project.tasks.curseforge
-	}
-}*/
-
-if (System.getenv("MODRINTH")) {
-	modrinth {
-		token = System.getenv("MODRINTH")
-		projectId = 'ihnBJ6on'
-		versionNumber = "" + version
-		changelog = System.getenv("CHANGELOG")
-		// On fabric, use 'remapJar' instead of 'jar'
-		uploadFile = jar
-		gameVersions = [((String) project.minecraft_version)]
-		loaders = ["fabric"]
-	}
-
-	jar {
-		finalizedBy project.tasks.modrinth
+			minecraftVersions.add(project.minecraft_version);
+			for (String a : project.mc_extra_supported.split(",")) {
+				if (!a.strip().isEmpty()) {
+					minecraftVersions.add(a.strip())
+				}
+			}
+		}
 	}
 }

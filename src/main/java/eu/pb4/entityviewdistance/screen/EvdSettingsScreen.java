@@ -206,10 +206,10 @@ public class EvdSettingsScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             this.label.setCentered(true);
             this.setPos(this.label, this.getX() + (this.getWidth() - this.label.getWidth()) / 2, this.getY(), this.getHeight());
-            this.label.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            this.label.extractRenderState(graphics);
         }
 
         public List<? extends GuiEventListener> children() {
@@ -228,12 +228,6 @@ public class EvdSettingsScreen extends Screen {
             this.separator = new SpruceSeparatorWidget(text, renderer);
         }
 
-        public void extract(GuiGraphicsExtractor context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-            this.setPos(this.separator, x, y, entryHeight);
-            this.separator.setWidth(entryWidth);
-            this.separator.extractRenderState(context, mouseX, mouseY, tickDelta);
-        }
-
         public List<? extends GuiEventListener> children() {
             return List.of();
         }
@@ -248,11 +242,11 @@ public class EvdSettingsScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             //this.setPos(this.separator, x, y, entryHeight);
             this.separator.setWidth(this.getWidth());
             this.separator.setPosition(this.getX(), this.getY());
-            this.separator.extractRenderState(context, mouseX, mouseY, deltaTicks);
+            this.separator.extractRenderState(context);
         }
     }
 
@@ -272,7 +266,7 @@ public class EvdSettingsScreen extends Screen {
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+        public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
             int i = 0;
             int j = this.screen.width / 2 - 155;
 
@@ -280,7 +274,7 @@ public class EvdSettingsScreen extends Screen {
                 var widget = var13.next();
                 this.setPos(widget, j + i, this.getY(), this.getHeight());
                 widget.setY(this.getY());
-                widget.extractRenderState(context, mouseX, mouseY, deltaTicks);
+                widget.extractRenderState(context);
             }
 
         }

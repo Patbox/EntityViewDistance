@@ -1,15 +1,16 @@
 package eu.pb4.entityviewdistance;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import eu.pb4.entityviewdistance.config.ConfigManager;
 import eu.pb4.entityviewdistance.modcompat.FabricPermissionBridge;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
@@ -24,11 +25,6 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public class EvdCommands {
-    public static final Predicate<CommandSourceStack> IS_HOST = source -> {
-        var player = source.getPlayer();
-        return player != null && source.getServer().isSingleplayerOwner(player.nameAndId());
-    };
-
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             dispatcher.register(
@@ -37,24 +33,15 @@ public class EvdCommands {
                             .executes(EvdCommands::about)
 
                             .then(literal("reload")
-                                    .requires(FabricPermissionBridge.require(id("reload"), PermissionLevel.ADMINS).or(IS_HOST))
+                                    .requires(FabricPermissionBridge.requireWithHostBypass(id("reload"), PermissionLevel.ADMINS))
                                     .executes(EvdCommands::reloadConfig)
                             )
 
                             .then(literal("values")
-                                    .requires(FabricPermissionBridge.require(id("set"), PermissionLevel.ADMINS).or(IS_HOST))
-                                    .then(argument("entity", IdentifierArgument.id())
-                                            .suggests((ctx, builder) -> {
-                                                var remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
-
-                                                SharedSuggestionProvider.filterResources(BuiltInRegistries.ENTITY_TYPE.keySet(), remaining, Function.identity(), id -> {
-                                                    builder.suggest(id.toString(), null);
-                                                });
-
-                                                return builder.buildFuture();
-                                            })
+                                    .requires(FabricPermissionBridge.requireWithHostBypass(id("set"), PermissionLevel.ADMINS))
+                                    .then(argument("entity", ResourceArgument.resource(Registries.ENTITY_TYPE))
                                             .executes(EvdCommands::getEntity)
-                                            .then(argument("distance", IntegerArgumentType.integer(-1, EvdUtils.MAX_DISTANCE))
+                                            .then(argument("distance", IntegerArgument.integer(-1, EvdUtils.MAX_DISTANCE))
                                                     .executes(EvdCommands::setEntity)
                                             )
                                     )
@@ -70,10 +57,10 @@ public class EvdCommands {
         return val;
     }
 
-    private static int setEntity(CommandContext<CommandSourceStack> context) {
-        var identifier = context.getArgument("entity", Identifier.class);
-        var val = Mth.clamp(context.getArgument("distance", Integer.class), -1, EvdUtils.MAX_DISTANCE);
-        ConfigManager.getConfig().entityViewDistances.put(identifier, val);
+    private static int setEntity(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var identifier = ResourceArgument.getResource(context, "entity", Registries.ENTITY_TYPE);
+        var val = Math.clamp(context.getArgument("distance", Integer.class), -1, EvdUtils.MAX_DISTANCE);
+        ConfigManager.getConfig().entityViewDistances.put(identifier.key().identifier(), val);
         context.getSource().sendSuccess( () -> Component.literal("Changed " + identifier + " view distance to " + val + " blocks"), false);
         EvdUtils.updateAll();
         EvdUtils.updateServer(context.getSource().getServer());

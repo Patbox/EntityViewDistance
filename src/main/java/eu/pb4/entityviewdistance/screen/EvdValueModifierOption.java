@@ -113,7 +113,7 @@ public class EvdValueModifierOption extends EvdSettingsScreen.Entry {
                     }
 
                     var value = Integer.parseInt(input);
-                    this.setValue(Mth.clamp(value, -1, maxDistance));
+                    this.setValue(Math.clamp(value, -1, maxDistance));
                     if (this.getValue() == -1) {
                         text.setTextColor(0xff777777);
                     } else if (value > maxDistance) {
@@ -195,17 +195,17 @@ public class EvdValueModifierOption extends EvdSettingsScreen.Entry {
 
 
     @Override
-    public void extractContent(GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
+    public void extractContent(GuiGraphicsExtractor context, boolean hovered) {
         context.text(Minecraft.getInstance().font, this.name, this.getX(), this.getY() + this.getHeight() / 2 - 3, CommonColors.LIGHT_GRAY);
 
         this.setPos(this.plus,  this.getX() + this.getWidth() - 25, this.getY(), this.getHeight());
-        this.plus.extractRenderState(context, mouseX, mouseY, deltaTicks);
+        this.plus.extractRenderState(context);
 
         this.setPos(this.text, this.getX() + this.getWidth() - 25 - 55, this.getY(), this.getHeight());
-        this.text.extractWidgetRenderState(context, mouseX, mouseY, deltaTicks);
+        this.text.extractWidgetRenderState(context);
 
         this.setPos(this.minus, this.getX() + this.getWidth() - 25 - 55 - 25, this.getY(), this.getHeight());
-        this.minus.extractRenderState(context, mouseX, mouseY, deltaTicks);
+        this.minus.extractRenderState(context);
     }
 
     @Override
